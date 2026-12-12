@@ -1,5 +1,6 @@
-Main branch - changed for Currency Exchange Rate Prediction
-Orginal-Code branch - original code for StockMarketApplication from class
+Main branch - changed for Currency Exchange Rate Predictor
+
+Original-Code branch - original code for StockMarketApplication from class
 
 
 Instructions for API key
