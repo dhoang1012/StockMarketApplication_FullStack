@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockMarket Prediction | Market Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="layout"> <aside class="sidebar">
+    <div class="brand"> <span class="brandicon">
+    </span> StockMarket<span>Prediction</span></div>
+    <div class="sideheading">WORKSPACE</div>
+        <button type="button" class="nav active" data-view="overview"> Market overview</button>
+        <button type="button" class="nav" data-view="analysis"> Stock analysis</button>
+        <button type="button" class="nav" data-view="watchlist"> Watchlist</button>
+        <button type="button" class="nav" data-view="forecast"> Stock prediction</button>
+        <button type="button" class="nav" data-view="advisor"> Buy/Sell Advisor</button>
+        <div class="sideheading">MARKET DATA</div>
+        <p class="muted sideinfo">Historical daily stock prices from Alpha Vantage. Data is not real time.</p>
+        <div class="sidebarbottom">Educational market analytics<br><small>Not investment advice</small></div></aside>
+    <main><header><div><div class="eyebrow">MARKET INTELLIGENCE / OVERVIEW</div><h1>Market Dashboard</h1>
+    <p class="muted">Explore historical stock performance and market trends.</p></div>
+    <div class="headerbadge">Historical market data</div></header>
+    <section class="searchpanel" id="searchPanel"><div><label for="symbol">STOCK SYMBOL</label>
+    <div class="searchrow"><input id="symbol" placeholder="Search ticker e.g. AAPL" value="IBM" maxlength="15">
+    <button id="search">Analyze stock &rarr;</button></div></div>
+    <div class="quick"><span>POPULAR</span>
+    <button data-symbol="IBM">IBM</button>
+    <button data-symbol="AAPL">AAPL</button>
+    <button data-symbol="MSFT">MSFT</button>
+    <button data-symbol="NVDA">NVDA</button>
+    <button data-symbol="GOOGL">GOOGL</button></div>
+    <div class="directory">
+        <label for="sector">EXPLORE WALL STREET COMPANIES</label>
+        <div class="directorycontrols">
+            <select id="sector" aria-label="Filter by industry">
+                <option value="all">All industries</option>
+            </select>
+            <input id="companySearch" type="search" placeholder="Company name or ticker" aria-label="Search companies">
+    </div>
+        <div id="companyList" class="companylist"></div>
+        <p class="muted small">Company directory is a built-in reference list, not a live exchange listing. Selecting a company loads its historical data when available.</p>
+    </div>
+    </section>
+    <div id="status" role="status">Enter a ticker and select Analyze stock.</div>
+        <section class="metrics" id="metricsPanel"><article class="metric">
+            <div>LAST CLOSING PRICE</div>
+            <strong id="price">–</strong>
+            <small id="change">Daily change –</small>
+        </article>
+        <article class="metric">
+            <div>SESSION HIGH</div>
+            <strong id="high">–</strong>
+            <small id="small">Latest available session</small>
+        </article>
+        <article class="metric">
+            <div>SESSION LOW</div>
+            <strong id="low">–</strong>
+            <small>Latest available session</small>
+        </article>
+        <article class="metric">
+            <div>20-SESSION AVERAGE</div>
+            <strong id="sma">–</strong>
+            <small>Simple moving average</small>
+        </article>
+        </section>
+        <section class="contentgrid" id="analysisPanel">
+            <article class="panel chartpanel">
+                     <div class="panelhead">
+                         <div>
+                             <div class="eyebrow">PRICE HISTORY</div>
+                             <h2>
+                                 <span id="chartSymbol">Stock</span> price performance
+                             </h2>
+                             <p id="asof" class="muted">Select a stock to load chart</p>
+                         </div>
+                         <div class="ranges">
+                             <button class="range active" data-count="30">30D</button>
+                             <button class="range" data-count="60">60D</button>
+                             <button class="range" data-count="100">100D</button>
+                         </div>
+                     </div>
+            <div class="chartwrap">
+                <canvas id="chart" role="img" aria-label="Historical stock closing price line chart"></canvas>
+            </div>
+            <div class="legend">
+                <span>Closing price</span>
+                <span>– – 20-session moving average</span>
+            </div> </article>
+            <article class="panel consult">
+                <div class="eyebrow">TECHNICAL OVERVIEW</div>
+                <h2>Stock Consultant</h2>
+                <div class="trend" id="trend">Awaiting analysis</div>
+                <p id="analysis">The consultant evaluates historical closing prices against a simple moving average and explains the observed trend.</p>
+            </article>
+        </section>
+
+        <section class="panel forecast-panel" id="forecastPanel">
+            <div class="panelhead">
+                <div>
+                    <div class="eyebrow">EXPERIMENTAL FORECAST · EDUCATION</div>
+                </div>
+                <h2>Stock Price Prediction</h2>
+            </div>
+            <p class="muted">
+                Linear regression on the latest 30 trading sessions. Compare predictions with a held-out test period. Future dates exclude weekends, not market holidays.
+            </p>
+            <div class="forecastcontrols">
+                <label for="forecastDays">Forecast sessions</label>
+                <select id="forecastDays">
+                    <option value="3">3 sessions</option>
+                    <option value="5" selected>5 sessions</option>
+                    <option value="10">10 sessions</option>
+                </select>
+                <button type="button" id="predictButton">Generate forecast &rarr;</button>
+            </div>
+            <div id="forecastStatus" role="status">Load a stock to generate a forecast.</div>
+            <div class="forecastresults" id="forecastResults" hidden>
+                <div class="forecastmetrics">
+                    <div>
+                        <small>Model validation MAE</small>
+                        <strong id="forecastMAE">–</strong>
+                    </div>
+                    <div>
+                        <small>Naive baseline MAE</small>
+                        <strong id="baselineMAE">–</strong>
+                    </div>
+                </div>
+                <div class="forecastchart">
+                    <canvas id="forecastChart" role="img"
+                            aria-label="Historical stock closing prices and experimental future forecast"></canvas>
+                </div>
+                <div id="forecastTable"></div>
+                <p id="forecastWarning" class="muted small"></p>
+            </div>
+        </section>
+        <section class="panel advisor-panel" id="advisorPanel">
+            <div class="panelhead">
+                <div>
+                    <div class="eyebrow">
+                        RULE-BASED EDUCATIONAL ASSISTANT
+                    </div>
+                    <h2>Buy / Sell Decision Assistant</h2>
+                </div>
+                <span class="advisortag">
+                    No automated trades
+                </span>
+            </div>
+            <p class="muted">Ask about buying, selling, holding, risk, moving averages, or the selected stock. The assistant explains considerations using historical data; it does not predict prices or issue personal trading instructions.</p>
+            <div class="promptchips">
+                <button type="button" data-prompt="Should I buy this stock?">Consider buying</button>
+                <button type="button" data-prompt="Should I sell this stock?">Consider selling</button>
+                <button type="button" data-prompt="Explain the trend and moving average">Explain trend</button>
+                <button type="button" data-prompt="What are the risks">Risks checklist</button>
+            </div>
+            <div id="chatMessages" class="chatmessages" role="log" aria-live="polite">
+                <div class="chatmsg bot">Welcome! Select a company and load its stock data, then ask about buy/sell considerations. I use transparent historical-data rules, not AI-generated forecasts.</div>
+            </div>
+            <form id="advisorForm" class="chatinput">
+                <input id="advisorQuestion" type="text" maxlength="300" placeholder="Ask a stock investing question..."
+                       aria-label="Question for stock advisor" required>
+                <button type="submit">Ask advisor &rarr;</button>
+            </form>
+            <p class="muted small">Educational only * No personal financial advice * No brokerage integration * Historical prices may be delayed</p>
+        </section>
+        <section class="panel watch" id="watchPanel">
+            <div class="panelhead">
+                <div>
+                    <div class="eyebrow">
+                        YOUR SHORTLIST
+                    </div>
+                    <h2>Watchlist</h2>
+                </div>
+                <button id="addwatch" class="outline">+ Add selected stock</button>
+            </div>
+            <div id="watchlist" class="watchitems">No stocks saved yet.</div>
+            <p class="muted">
+                Your watchlist is saved in this browser, not on a server.
+            </p>
+        </section>
+
+        <footer>StockMarket Prediction * Built with Java Spring Boot, HTML, CSS, JavaScript &amp; Chart.js * Historical data via Alpha Vantage</footer>
+
+    </main>
+    </div>
+</body>
+
+</html>
