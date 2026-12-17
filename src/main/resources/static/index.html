@@ -1,86 +1,81 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Currency Exchange Rate Predictor</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Currency exchange reference rates, linear regression forecasts, transparent backtesting and rule-based explanations.">
+  <title>Currency Exchange Rate Predictor | Analytics Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
-<main>
-    <header>
-        <h1>Currency Exchange Rate Predictor</h1>
-        <p>Explore historical reference rates and forecast the next few days.</p>
-    </header>
-
-    <section class="panel" aria-label="Currency pair">
-        <form id="pairForm">
-            <label for="base">From
-                <select id="base" required>
-                    <option value="USD" selected>USD — US Dollar</option>
-                    <option value="EUR">EUR — Euro</option>
-                    <option value="GBP">GBP — British Pound</option>
-                    <option value="JPY">JPY — Japanese Yen</option>
-                </select>
-            </label>
-            <button type="button" id="swap" class="secondary">Swap currencies</button>
-            <label for="quote">To
-                <select id="quote" required>
-                    <option value="USD">USD — US Dollar</option>
-                    <option value="EUR" selected>EUR — Euro</option>
-                    <option value="GBP">GBP — British Pound</option>
-                    <option value="JPY">JPY — Japanese Yen</option>
-                </select>
-            </label>
-            <button type="submit">Load rates</button>
-        </form>
-        <p id="currencyStatus" role="status"></p>
-        <p id="status" role="status"></p>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">↗</span><div><strong>FX <span>Insight</span></strong><small>Currency Analytics Platform</small></div></div>
+    <span class="top-label"><span class="status-dot" aria-hidden="true"></span> Historical reference data · Frankfurter</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="pageTitle">
+      <div><div class="eyebrow">CURRENCY INTELLIGENCE / OVERVIEW</div><h1 id="pageTitle">Currency Exchange Rate Predictor</h1><p>Explore currency movements, compare historical reference rates, and understand experimental forecasts with a transparent prediction assistant.</p></div>
+      <div class="hero-tag"><span class="tag-head">CURRENT PAIR</span><strong id="pairBadge">USD / EUR</strong><small id="asOfBadge">Load rates to begin</small></div>
     </section>
 
-    <section class="panel" id="history" hidden>
-        <h2>Rate history</h2>
-        <p id="latestRate" class="rate"></p>
-        <p id="historySummary"></p>
-        <div class="chart" id="chartContainer">
-            <canvas id="rateChart" role="img" aria-label="Historical and forecast exchange rates"></canvas>
-        </div>
-        <p id="chartStatus" role="status" hidden></p>
-        <p>Source <a href="https://frankfurter.dev/">Frankfurter</a></p>
+    <section class="panel controls" aria-label="Currency pair selection">
+      <div class="panel-heading"><div><div class="eyebrow">01 / DATA SELECTION</div><h2>Exchange rate explorer</h2></div><span class="microcopy" id="currencyStatus" role="status">Loading available currencies…</span></div>
+      <form id="pairForm" class="pair-form">
+        <label>From currency<select id="base" required><option selected value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="JPY">JPY — Japanese Yen</option></select></label>
+        <button type="button" id="swap" class="btn-secondary swap" aria-label="Swap currencies">⇄ <span>Swap</span></button>
+        <label>To currency<select id="quote" required><option value="USD">USD — US Dollar</option><option selected value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="JPY">JPY — Japanese Yen</option></select></label>
+        <button type="submit" class="btn-primary" id="loadButton">Load rates <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="status" role="status" aria-live="polite">Choose a currency pair and load its historical data.</p>
     </section>
 
-    <section class="panel" id="forecast" hidden>
-        <h2>Exchange rate forecast</h2>
-        <p>Linear regression uses the latest 30 observations.</p>
-        <form id="forecastForm">
-            <label for="days">Calendar days
-                <select id="days">
-                    <option value="3">3 days</option>
-                    <option value="5" selected>5 days</option>
-                    <option value="10">10 days</option>
-                </select>
-            </label>
-            <button id="predict" type="submit">Generate forecast</button>
-        </form>
-        <p id="forecastStatus" role="status"></p>
-        <div id="results" hidden>
-            <table>
-                <thead><tr><th scope="col">Date</th><th scope="col" id="rateColumn">Predicted rate</th></tr></thead>
-                <tbody id="predictions"></tbody>
-            </table>
-            <p>Dates start after the last published rate. Future values are estimates from a linear trend.</p>
-            <h3>Historical backtest</h3>
-            <p id="backtestSummary"></p>
-            <dl id="backtestMetrics" class="metrics" hidden>
-                <div><dt>Model mean absolute error</dt><dd id="modelError"></dd></div>
-                <div><dt>Baseline mean absolute error</dt><dd id="baselineError"></dd></div>
-                <div><dt>Windows where the model won</dt><dd id="modelWins"></dd></div>
-            </dl>
-            <p>Each test uses only the 30 rates known at the time. The baseline holds the last known rate constant. Lower error is better.</p>
-        </div>
+    <section class="stat-grid" aria-label="Exchange rate key metrics">
+      <article class="metric-card"><span>LATEST REFERENCE RATE</span><strong id="latestRate">—</strong><small id="latestDate">As of —</small></article>
+      <article class="metric-card"><span>PREVIOUS OBSERVATION</span><strong id="previousChange">—</strong><small id="changeDirection">Daily percentage change</small></article>
+      <article class="metric-card"><span>PERIOD HIGH / LOW</span><strong class="metric-medium" id="highLow">—</strong><small id="rangeSummary">Selected historical period</small></article>
+      <article class="metric-card"><span>PERIOD AVERAGE (SMA)</span><strong id="periodAverage">—</strong><small id="averageSummary">Average of selected observations</small></article>
     </section>
-</main>
+
+    <section class="dashboard-grid">
+      <article class="panel chart-panel" id="history" aria-labelledby="historyHeading">
+        <div class="panel-heading heading-wrap"><div><div class="eyebrow">02 / HISTORICAL PERFORMANCE</div><h2 id="historyHeading">Exchange rate history</h2><p id="historySummary" class="microcopy">Historical reference rates will appear here once loaded.</p></div><div class="period-buttons" aria-label="Historical observation period"><button type="button" data-count="30">30</button><button type="button" data-count="90">90</button><button type="button" data-count="180">180</button><button type="button" class="active" data-count="all">All</button></div></div>
+        <div class="chart" id="chartContainer"><canvas id="rateChart" aria-label="Historical and forecast exchange rates" role="img"></canvas></div>
+        <p id="chartStatus" role="status" class="microcopy" hidden></p>
+        <div class="chart-foot"><span><i class="key-line actual" aria-hidden="true"></i> Historical</span><span><i class="key-line projected" aria-hidden="true"></i> Forecast</span><span>Source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a> · Not live</span></div>
+      </article>
+      <aside class="side-stack">
+        <section class="panel mini-panel"><div class="eyebrow">TREND OBSERVATION</div><h2>Market snapshot</h2><div id="trendBadge" class="trend-badge neutral">Awaiting data</div><p id="trendDescription">Load a pair to compare the latest reference rate with the selected period's moving average.</p><div class="snapshot-meta"><span>Observations</span><strong id="observationsCount">—</strong></div><div class="snapshot-meta"><span>Latest date</span><strong id="latestObservationDate">—</strong></div></section>
+        <section class="panel mini-panel"><div class="eyebrow">PREDICTION METHOD</div><h2>How it works</h2><p>Ordinary least squares linear regression fits the <strong>latest 30 observations</strong>. Forecasts cover <strong>3, 5 or 10 calendar days</strong>.</p><p class="microcopy">A simple historical trend is not a guaranteed future exchange rate.</p></section>
+      </aside>
+    </section>
+
+    <section class="panel forecast-panel" id="forecast" aria-labelledby="forecastHeading">
+      <div class="panel-heading heading-wrap"><div><div class="eyebrow">03 / FORWARD OUTLOOK</div><h2 id="forecastHeading">Exchange rate forecast</h2><p class="microcopy">Select a forecast horizon. The existing Java linear-regression API generates all predictions.</p></div><form id="forecastForm" class="forecast-form"><label>Forecast period<select id="days"><option value="3">3 days</option><option value="5" selected>5 days</option><option value="10">10 days</option></select></label><button type="submit" class="btn-primary" id="predict" disabled>Generate forecast →</button></form></div>
+      <div class="forecast-cards" aria-label="Forecast horizon summary">
+        <article class="forecast-card"><span>3-DAY OUTLOOK</span><strong id="forecast3">—</strong><small id="forecast3Change">Generate to view</small></article>
+        <article class="forecast-card"><span>5-DAY OUTLOOK</span><strong id="forecast5">—</strong><small id="forecast5Change">Generate to view</small></article>
+        <article class="forecast-card"><span>10-DAY OUTLOOK</span><strong id="forecast10">—</strong><small id="forecast10Change">Generate to view</small></article>
+      </div>
+      <p id="forecastStatus" role="status" aria-live="polite">Load exchange rate data, then generate a forecast.</p>
+      <p id="forecastNarrative" class="forecast-narrative">Predictions and comparison with the historical baseline will appear here.</p>
+      <div id="results" hidden>
+        <div class="results-grid"><div><h3>Forecast details</h3><div class="table-scroll"><table><thead><tr><th>Date</th><th id="rateColumn">Predicted rate</th><th>Change from latest</th></tr></thead><tbody id="predictions"></tbody></table></div></div><div><h3>Historical backtest</h3><p class="microcopy" id="backtestSummary"></p><div class="backtest-grid" id="backtestMetrics"><div><span>Model MAE</span><strong id="modelError">—</strong></div><div><span>Baseline MAE</span><strong id="baselineError">—</strong></div><div><span>Model wins</span><strong id="modelWins">—</strong></div></div><p class="microcopy">MAE means average absolute prediction error; lower is better. Baseline holds the last published rate constant.</p></div></div>
+      </div>
+    </section>
+
+    <section class="panel assistant-panel" id="assistantPanel" aria-labelledby="assistantHeading">
+      <div class="panel-heading"><div><div class="eyebrow">04 / RULE-BASED EXPLANATION</div><h2 id="assistantHeading">Prediction Bot</h2></div><span class="pill">Educational assistant · No external AI API</span></div>
+      <p class="microcopy">Ask about your currently loaded currency pair, forecast, moving average, risks, or model accuracy. Responses use the dashboard's actual data.</p>
+      <div class="bot-layout">
+        <div class="chat-column"><div class="chatmessages" id="chatMessages" role="log" aria-label="Prediction bot conversation" aria-live="polite"><div class="chatmsg bot">Hi! I'm your Prediction Bot. Load a currency pair, then ask about exchange trends, predictions or exchange-rate risks.</div></div><form id="advisorForm" class="chat-input"><input id="advisorQuestion" type="text" maxlength="300" autocomplete="off" aria-label="Ask Prediction Bot" placeholder="Ask about the selected exchange rate…" required><button type="submit" class="btn-primary">Send →</button></form></div>
+        <aside class="prompt-column"><h3>Try asking</h3><div class="prompt-list"><button type="button" data-prompt="What is the current exchange rate?">Current exchange rate</button><button type="button" data-prompt="What is the predicted trend?">Predicted trend</button><button type="button" data-prompt="What is the prediction for the next five days?">Five-day prediction</button><button type="button" data-prompt="Should I exchange this currency?">Should I exchange?</button><button type="button" data-prompt="What are the risks?">Currency risks</button><button type="button" data-prompt="What is the moving average?">Moving average</button><button type="button" data-prompt="How accurate is the prediction model?">Model accuracy</button></div></aside>
+      </div>
+    </section>
+    <footer>Currency Exchange Rate Predictor · Spring Boot · JavaScript · Chart.js · Frankfurter API<br>For educational use only. Forecasts are statistical estimates, not personalized financial advice or guaranteed outcomes.</footer>
+  </main>
+</div>
 </body>
 </html>
